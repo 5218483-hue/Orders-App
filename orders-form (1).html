@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Orders Form</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background:#f7f7f7; }
+    h1 { color:#333; }
+    .category { margin-bottom: 20px; }
+    .item { display:flex; align-items:center; margin:4px 0; }
+    .item input { width:60px; margin-right:10px; }
+    .info { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h1>Orders Form (Small Version)</h1>
+  <div class="info">
+    Grocery Name: <input id="groceryName" placeholder="Type grocery name"/>
+  </div>
+
+  <h2>Items</h2>
+  <div id="items"></div>
+
+  <button onclick="submitOrder()">Submit Order</button>
+
+  <p><a href="orders-results.html" target="_blank">Go to Results Page</a></p>
+
+<script>
+const catalog = {
+  "COFFEE BEANS": [
+    {name:"3M Colombian Coffee 4/5LB", code:"3MC 4/5"},
+    {name:"Colombian Supremo Beans 4/5 LB", code:"CS4/5"},
+    {name:"French Breakfast Blend Beans 4/5", code:"FBB 4/5"}
+  ],
+  "SMOOTHIES": [
+    {name:"Strawberry Smoothie 6/48oz", code:"S4010"},
+    {name:"Mango Smoothie 6/48oz", code:"S4020"}
+  ],
+  "BOBAS": [
+    {name:"Strawberry Popping Boba 4/112 oz", code:"B1010"},
+    {name:"Mango Popping Boba 4/112 oz", code:"B1020"}
+  ]
+};
+
+let submissions = JSON.parse(localStorage.getItem("test_subs")||"[]");
+
+function renderItems(){
+  const container = document.getElementById("items");
+  container.innerHTML = "";
+  for(const [cat,items] of Object.entries(catalog)){
+    const div=document.createElement("div");
+    div.className="category";
+    div.innerHTML = `<h3>${cat}</h3>`;
+    items.forEach((it,idx)=>{
+      const row=document.createElement("div");
+      row.className="item";
+      row.innerHTML = `<input type='number' min='0' id='${cat}-${idx}'/> ${it.name} <small>(${it.code})</small>`;
+      div.appendChild(row);
+    });
+    container.appendChild(div);
+  }
+}
+function submitOrder(){
+  const grocery=document.getElementById("groceryName").value||"Unknown Grocery";
+  const items=[];
+  for(const [cat,arr] of Object.entries(catalog)){
+    arr.forEach((it,idx)=>{
+      const val=document.getElementById(`${cat}-${idx}`).value;
+      const q=Number(val);
+      if(q>0){ items.push({name:it.name, code:it.code, qty:q}); }
+    });
+  }
+  if(items.length===0){ alert("No quantities entered"); return; }
+  submissions.push({grocery, date:new Date().toISOString(), items});
+  localStorage.setItem("test_subs", JSON.stringify(submissions));
+  alert("Order submitted!");
+  // clear inputs
+  document.getElementById("groceryName").value="";
+  for(const [cat,arr] of Object.entries(catalog)){
+    arr.forEach((_,idx)=>{ document.getElementById(`${cat}-${idx}`).value=""; });
+  }
+}
+renderItems();
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Orders Results</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background:#f7f7f7; }
+    h1 { color:#333; }
+    .box { border:1px solid #333; margin:10px 0; padding:10px; background:white; }
+    table { border-collapse: collapse; width:100%; margin-top:10px; }
+    th, td { border:1px solid #ccc; padding:4px; }
+  </style>
+</head>
+<body>
+  <h1>Orders Results (Small Version)</h1>
+  <div id="results"></div>
+  <p><a href="orders-form.html">Back to Form</a></p>
+
+<script>
+let submissions = JSON.parse(localStorage.getItem("test_subs")||"[]");
+function renderResults(){
+  const container=document.getElementById("results");
+  container.innerHTML="";
+  if(submissions.length===0){ container.innerHTML="<em>No submissions yet</em>"; return; }
+  submissions.forEach(sub=>{
+    const box=document.createElement("div"); box.className="box";
+    const date=new Date(sub.date).toLocaleString();
+    let html=`<strong>${sub.grocery}</strong> - ${date}<br/><table><tr><th>Item</th><th>Code</th><th>Qty</th></tr>`;
+    sub.items.forEach(r=>{
+      html+=`<tr><td>${r.name}</td><td>${r.code}</td><td>${r.qty}</td></tr>`;
+    });
+    html+=`</table>`;
+    box.innerHTML=html;
+    container.appendChild(box);
+  });
+}
+renderResults();
+</script>
+</body>
+</html>
